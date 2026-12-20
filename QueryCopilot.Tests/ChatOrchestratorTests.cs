@@ -69,6 +69,48 @@ namespace QueryCopilot.Tests
         }
 
         [TestMethod]
+        public async Task GenerateAsync_UsesSameConfiguredSystemPromptOnEveryRetry()
+        {
+            _llm.EnqueueReply("not valid json");
+            _llm.EnqueueReply(@"{""status"":""ok"",""language"":""fetchxml"",""query"":""<fetch top='5'><entity name='account'><attribute name='name'/></entity></fetch>"",""explanation"":""Accounts""}");
+            var settings = new AiSettings
+            {
+                BusinessContext = "Sales operations",
+                CustomRolePrompt = "{BUSINESS_CONTEXT}|{ORG_NAME}|{TODAY}|{SCHEMA}"
+            };
+
+            OrchestratorResult result = await _orchestrator.GenerateAsync(
+                "Show accounts",
+                _llm,
+                8,
+                settings,
+                "Contoso Production",
+                CancellationToken.None);
+
+            Assert.IsTrue(result.Success);
+            Assert.AreEqual(2, _llm.Calls.Count);
+            Assert.AreEqual(_llm.Calls[0].SystemPrompt, _llm.Calls[1].SystemPrompt);
+            Assert.IsTrue(_llm.Calls[0].SystemPrompt.Contains("Sales operations|Contoso Production|2026-12-13|"));
+            Assert.IsTrue(_llm.Calls[0].SystemPrompt.Contains("Table account"));
+        }
+
+        [TestMethod]
+        public async Task GenerateAsync_InfoResponse_ReturnsWithoutValidatingOrExecutingQuery()
+        {
+            _llm.EnqueueReply(@"{""status"":""info"",""language"":""fetchxml"",""query"":"""",""explanation"":""I can help with Dataverse queries.""}");
+            bool validateCalled = false;
+            _executor.OnValidate = _ => { validateCalled = true; return Array.Empty<string>(); };
+
+            OrchestratorResult result = await _orchestrator.GenerateAsync("What can you do?", 8, CancellationToken.None);
+
+            Assert.IsTrue(result.Success);
+            Assert.IsTrue(result.IsInfo);
+            Assert.IsFalse(validateCalled);
+            Assert.IsNull(result.DryRunResult);
+            Assert.AreEqual("I can help with Dataverse queries.", result.Generated.Explanation);
+        }
+
+        [TestMethod]
         public async Task GenerateAsync_ExhaustsMaxRetries_ReturnsFailureAndDoesNotPolluteHistory()
         {
             for (int i = 0; i < 4; i++)

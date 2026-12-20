@@ -184,6 +184,7 @@ namespace QueryCopilot
         private string _lastExecutedQuery = string.Empty;
         private bool _hasConversationActivity;
         private bool _isBusy;
+        private IOrganizationService _welcomedConnectionService;
 
         public QueryCopilotControl()
         {
@@ -419,7 +420,14 @@ namespace QueryCopilot
         {
             LoadSettings();
             UpdateStatusBar();
-            AppendWelcomeMessage();
+            if (Service != null)
+            {
+                AppendConnectionWelcome(Service, ConnectionDetail);
+            }
+            else
+            {
+                AppendWelcomeMessage();
+            }
 
             if (Service != null)
             {
@@ -446,6 +454,22 @@ namespace QueryCopilot
             AppendAssistantMessage(
                 "Welcome to Query Copilot.",
                 "Connect to a Dataverse environment, configure your LLM provider in Settings, and ask for the data you want in plain language.");
+        }
+
+        private void AppendConnectionWelcome(IOrganizationService service, ConnectionDetail detail)
+        {
+            if (service == null || ReferenceEquals(service, _welcomedConnectionService))
+            {
+                return;
+            }
+
+            _welcomedConnectionService = service;
+            string orgName = string.IsNullOrWhiteSpace(detail?.OrganizationFriendlyName)
+                ? "your Dataverse environment"
+                : detail.OrganizationFriendlyName;
+            AppendAssistantMessage(
+                "Welcome to Query Copilot.",
+                $"Connected to {orgName}. Ask in plain language for Dataverse data you want to explore.");
         }
 
         private void LoadSettings()
@@ -509,7 +533,15 @@ namespace QueryCopilot
             _resultsGrid.DataSource = null;
             _rowCountLabel.Text = "0 rows";
             _chatTranscript.Clear();
-            AppendWelcomeMessage();
+            if (Service != null && !ReferenceEquals(Service, _welcomedConnectionService))
+            {
+                AppendConnectionWelcome(Service, ConnectionDetail);
+            }
+            else
+            {
+                AppendWelcomeMessage();
+            }
+
             AppendLog("Started a new chat (cleared conversation history, query, and results).");
             UpdateQueryActionButtons();
             UpdateStatusBar();
@@ -706,7 +738,13 @@ namespace QueryCopilot
                 "Generating & validating query...",
                 "Generating and validating query...",
                 ct => _orchestrator
-                    .GenerateAsync(userMessage, llmProvider, schemaTableCount, ct)
+                    .GenerateAsync(
+                        userMessage,
+                        llmProvider,
+                        schemaTableCount,
+                        _settings,
+                        ConnectionDetail?.OrganizationFriendlyName,
+                        ct)
                     .GetAwaiter()
                     .GetResult(),
                 args =>
@@ -757,6 +795,12 @@ namespace QueryCopilot
                 AppendAssistantMessage(
                     "Clarification needed",
                     result.Generated?.ClarifyingQuestion);
+                return;
+            }
+
+            if (result.IsInfo)
+            {
+                AppendAssistantMessage("Information", result.Generated?.Explanation);
                 return;
             }
 
@@ -1212,6 +1256,15 @@ namespace QueryCopilot
                     _lastExecutedQuery = string.Empty;
                     AppendAssistantMessage("Connection switched", $"Now connected to '{orgName}'. Schema cache was refreshed.");
                 }
+            }
+
+            if (newService == null)
+            {
+                _welcomedConnectionService = null;
+            }
+            else
+            {
+                AppendConnectionWelcome(newService, detail);
             }
 
             UpdateQueryActionButtons();
