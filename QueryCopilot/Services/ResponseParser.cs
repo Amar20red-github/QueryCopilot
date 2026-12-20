@@ -46,9 +46,9 @@ namespace QueryCopilot.Services
             }
 
             string status = obj["status"]?.ToString()?.Trim().ToLowerInvariant();
-            if (status != "ok" && status != "clarify")
+            if (status != "ok" && status != "clarify" && status != "info")
             {
-                error = "JSON field 'status' must be either \"ok\" or \"clarify\".";
+                error = "JSON field 'status' must be \"ok\", \"clarify\", or \"info\".";
                 return false;
             }
 
@@ -68,6 +68,27 @@ namespace QueryCopilot.Services
                         assumptions.Add(text);
                     }
                 }
+            }
+
+            if (status == "info")
+            {
+                if (string.IsNullOrWhiteSpace(explanation))
+                {
+                    error = "JSON field 'explanation' is required when status is \"info\".";
+                    return false;
+                }
+
+                result = new GeneratedQuery
+                {
+                    Status = "info",
+                    Language = "fetchxml",
+                    Query = string.Empty,
+                    Explanation = explanation,
+                    Assumptions = assumptions.ToArray(),
+                    ClarifyingQuestion = string.Empty
+                };
+                error = null;
+                return true;
             }
 
             if (status == "clarify")

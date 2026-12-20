@@ -6,6 +6,7 @@ using System.Windows.Forms;
 using QueryCopilot.Infrastructure;
 using QueryCopilot.Llm;
 using QueryCopilot.Models;
+using QueryCopilot.Services;
 
 namespace QueryCopilot
 {
@@ -31,6 +32,9 @@ namespace QueryCopilot
         private NumericUpDown _maxRowsToSendNumeric;
         private NumericUpDown _maxRowsFetchedNumeric;
         private NumericUpDown _schemaTableCountNumeric;
+        private TextBox _businessContextBox;
+        private TextBox _customRolePromptBox;
+        private Button _resetRolePromptButton;
         private Button _testButton;
         private Label _testStatusLabel;
         private Button _saveButton;
@@ -166,6 +170,29 @@ namespace QueryCopilot
             _schemaTableCountNumeric = CreateNumeric(1, 50, 8);
             AddRow(grid, ref row, "Schema table count", _schemaTableCountNumeric);
 
+            _businessContextBox = new TextBox
+            {
+                Width = 345,
+                Height = 75,
+                Multiline = true,
+                ScrollBars = ScrollBars.Vertical
+            };
+            AddRow(grid, ref row, "Business context (optional)", _businessContextBox);
+
+            _customRolePromptBox = new TextBox
+            {
+                Width = 345,
+                Height = 190,
+                Multiline = true,
+                ScrollBars = ScrollBars.Vertical,
+                WordWrap = true
+            };
+            AddRow(grid, ref row, "Custom role prompt (advanced)", _customRolePromptBox);
+
+            _resetRolePromptButton = new Button { Text = "Reset to default", AutoSize = true };
+            _resetRolePromptButton.Click += (s, e) => _customRolePromptBox.Text = DefaultPrompts.DefaultRolePrompt;
+            AddRow(grid, ref row, string.Empty, _resetRolePromptButton);
+
             _testButton = new Button { Text = "Test connection", AutoSize = true, Padding = new Padding(8, 3, 8, 3) };
             _testButton.Click += OnTestConnectionClick;
             AddRow(grid, ref row, string.Empty, _testButton);
@@ -268,6 +295,8 @@ namespace QueryCopilot
                 _maxRowsToSendNumeric.Value = Clamp(_workingCopy.MaxRowsToSend, _maxRowsToSendNumeric);
                 _maxRowsFetchedNumeric.Value = Clamp(_workingCopy.MaxRowsFetched, _maxRowsFetchedNumeric);
                 _schemaTableCountNumeric.Value = Clamp(_workingCopy.SchemaTableCount, _schemaTableCountNumeric);
+                _businessContextBox.Text = _workingCopy.BusinessContext ?? string.Empty;
+                _customRolePromptBox.Text = _workingCopy.CustomRolePrompt ?? DefaultPrompts.DefaultRolePrompt;
 
                 UpdateProviderHint();
                 UpdateAllRowsWarning();
@@ -334,7 +363,9 @@ namespace QueryCopilot
                 MaxRowsToSend = (int)_maxRowsToSendNumeric.Value,
                 MaxRowsFetched = (int)_maxRowsFetchedNumeric.Value,
                 SchemaTableCount = (int)_schemaTableCountNumeric.Value,
-                HasSeenSchemaNotice = true
+                HasSeenSchemaNotice = true,
+                BusinessContext = _businessContextBox.Text,
+                CustomRolePrompt = _customRolePromptBox.Text
             };
         }
 
@@ -395,6 +426,18 @@ namespace QueryCopilot
 
         private void OnSaveClick(object sender, EventArgs e)
         {
+            if (_customRolePromptBox.Text.IndexOf("{SCHEMA}", StringComparison.Ordinal) < 0)
+            {
+                MessageBox.Show(
+                    this,
+                    "The custom role prompt must contain the {SCHEMA} placeholder so the model can use the connected environment's schema.",
+                    "Invalid custom role prompt",
+                    MessageBoxButtons.OK,
+                    MessageBoxIcon.Warning);
+                _customRolePromptBox.Focus();
+                return;
+            }
+
             ResultSettings = BuildSettingsFromControls();
             DialogResult = DialogResult.OK;
             Close();

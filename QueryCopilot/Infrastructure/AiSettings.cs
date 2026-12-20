@@ -33,6 +33,8 @@ namespace QueryCopilot.Infrastructure
         public int MaxRowsFetched { get; set; } = 5000;
         public int SchemaTableCount { get; set; } = 8;
         public bool HasSeenSchemaNotice { get; set; }
+        public string BusinessContext { get; set; } = string.Empty;
+        public string CustomRolePrompt { get; set; }
 
         public AiSettings Clone()
         {
@@ -47,7 +49,9 @@ namespace QueryCopilot.Infrastructure
                 MaxRowsToSend = MaxRowsToSend,
                 MaxRowsFetched = MaxRowsFetched,
                 SchemaTableCount = SchemaTableCount,
-                HasSeenSchemaNotice = HasSeenSchemaNotice
+                HasSeenSchemaNotice = HasSeenSchemaNotice,
+                BusinessContext = BusinessContext,
+                CustomRolePrompt = CustomRolePrompt
             };
         }
 

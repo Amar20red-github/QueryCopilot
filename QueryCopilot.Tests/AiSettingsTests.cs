@@ -17,6 +17,8 @@ namespace QueryCopilot.Tests
             Assert.AreEqual(string.Empty, settings.ProtectedApiKey, "ProtectedApiKey should be empty by default");
             Assert.AreEqual(string.Empty, settings.BaseUrl ?? "", "BaseUrl should be set");
             Assert.AreEqual(string.Empty, settings.Model, "Model should be empty by default");
+            Assert.AreEqual(string.Empty, settings.BusinessContext, "Business context should be empty by default");
+            Assert.IsNull(settings.CustomRolePrompt, "A null custom prompt should select the built-in prompt");
         }
 
         [TestMethod]
@@ -95,6 +97,12 @@ namespace QueryCopilot.Tests
 
             Assert.AreEqual("gpt-4", settings2.Model);
             Assert.AreEqual(AiSettings.ProviderOpenAiCompatible, settings2.Provider);
+
+            settings1.BusinessContext = "Sales operations";
+            settings1.CustomRolePrompt = "Custom {SCHEMA}";
+            settings2 = settings1.Clone();
+            Assert.AreEqual("Sales operations", settings2.BusinessContext);
+            Assert.AreEqual("Custom {SCHEMA}", settings2.CustomRolePrompt);
 
             settings2.Model = "claude-3";
             Assert.AreEqual("gpt-4", settings1.Model, "Original should not change");

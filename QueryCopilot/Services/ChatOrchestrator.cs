@@ -19,6 +19,7 @@ namespace QueryCopilot.Services
     {
         public bool Success { get; set; }
         public bool IsClarification { get; set; }
+        public bool IsInfo { get; set; }
         public bool IsSqlUnsupported { get; set; }
         public GeneratedQuery Generated { get; set; }
         public QueryRunResult DryRunResult { get; set; }
@@ -75,10 +76,21 @@ namespace QueryCopilot.Services
             return GenerateAsync(userMessage, _defaultLlmProvider, schemaTableCount, ct);
         }
 
+        public Task<OrchestratorResult> GenerateAsync(
+            string userMessage,
+            ILlmProvider llmProvider,
+            int schemaTableCount,
+            CancellationToken ct)
+        {
+            return GenerateAsync(userMessage, llmProvider, schemaTableCount, null, null, ct);
+        }
+
         public async Task<OrchestratorResult> GenerateAsync(
             string userMessage,
             ILlmProvider llmProvider,
             int schemaTableCount,
+            AiSettings settings,
+            string orgName,
             CancellationToken ct)
         {
             if (string.IsNullOrWhiteSpace(userMessage))
@@ -97,7 +109,7 @@ namespace QueryCopilot.Services
                 .ConfigureAwait(false);
 
             string[] selectedTables = schemaSlice.Select(e => e.LogicalName).ToArray();
-            string systemPrompt = _promptBuilder.BuildGenerationSystemPrompt(schemaSlice);
+            string systemPrompt = _promptBuilder.BuildSystemPrompt(settings, orgName, PromptBuilder.BuildSchemaText(schemaSlice));
 
             var attemptHistory = new List<ChatTurn>(_history.Count + 8);
             attemptHistory.AddRange(_history);
@@ -147,6 +159,23 @@ namespace QueryCopilot.Services
                     {
                         Success = true,
                         IsClarification = true,
+                        Generated = parsed,
+                        AttemptsUsed = attempt,
+                        AttemptTrace = trace.ToArray(),
+                        SelectedSchemaTables = selectedTables
+                    };
+                }
+
+                if (string.Equals(parsed.Status, "info", StringComparison.OrdinalIgnoreCase))
+                {
+                    trace.Add($"Attempt {attempt}: Model returned an informational response.");
+                    _history.Add(new ChatTurn("user", trimmedMessage));
+                    _history.Add(new ChatTurn("assistant", rawReply));
+
+                    return new OrchestratorResult
+                    {
+                        Success = true,
+                        IsInfo = true,
                         Generated = parsed,
                         AttemptsUsed = attempt,
                         AttemptTrace = trace.ToArray(),

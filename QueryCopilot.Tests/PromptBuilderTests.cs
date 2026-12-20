@@ -22,6 +22,35 @@ namespace QueryCopilot.Tests
         #region System Prompt Tests
 
         [TestMethod]
+        public void BuildSystemPrompt_ReplacesRoleAndEnvironmentPlaceholders()
+        {
+            var settings = new AiSettings
+            {
+                BusinessContext = "Sales operations",
+                CustomRolePrompt = "{BUSINESS_CONTEXT}|{ORG_NAME}|{TODAY}|{SCHEMA}"
+            };
+            string schema = PromptBuilder.BuildSchemaText(new[] { TestSchemaFixture.CreateAccount() });
+
+            string prompt = _promptBuilder.BuildSystemPrompt(settings, "Contoso Production", new DateTime(2026, 12, 13), schema);
+
+            Assert.IsTrue(prompt.StartsWith("Sales operations|Contoso Production|2026-12-13|", StringComparison.Ordinal));
+            Assert.IsTrue(prompt.Contains("Table account"));
+            Assert.IsFalse(prompt.Contains("{SCHEMA}"));
+        }
+
+        [TestMethod]
+        public void BuildSystemPrompt_UsesDefaultPromptAndNoneBusinessContext()
+        {
+            string prompt = _promptBuilder.BuildSystemPrompt(new AiSettings(), "Contoso", new DateTime(2026, 12, 13), "Table account");
+
+            Assert.IsTrue(prompt.Contains("ROLE"));
+            Assert.IsTrue(prompt.Contains("(none)"));
+            Assert.IsTrue(prompt.Contains("Environment: Contoso"));
+            Assert.IsTrue(prompt.Contains("Today's date: 2026-12-13"));
+            Assert.IsTrue(prompt.Contains("Table account"));
+        }
+
+        [TestMethod]
         public void BuildGenerationSystemPrompt_ReturnsNonEmptyString()
         {
             var schema = new[] { TestSchemaFixture.CreateAccount() };

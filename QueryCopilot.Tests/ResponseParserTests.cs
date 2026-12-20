@@ -55,6 +55,19 @@ namespace QueryCopilot.Tests
         }
 
         [TestMethod]
+        public void TryParse_InfoStatus_AcceptsCodeFencesAndDoesNotRequireQuery()
+        {
+            string response = "Response:\n```json\n{ \"status\": \"info\", \"language\": \"fetchxml\", \"query\": \"\", \"explanation\": \"I can help with Dataverse queries.\" }\n```";
+
+            bool ok = ResponseParser.TryParse(response, out GeneratedQuery parsed, out string error);
+
+            Assert.IsTrue(ok, error);
+            Assert.AreEqual("info", parsed.Status);
+            Assert.AreEqual(string.Empty, parsed.Query);
+            Assert.AreEqual("I can help with Dataverse queries.", parsed.Explanation);
+        }
+
+        [TestMethod]
         public void TryParse_ClarifyStatus_RequiresClarifyingQuestion()
         {
             string validClarify = @"{ ""status"": ""clarify"", ""clarifying_question"": ""Which table should I query?"" }";

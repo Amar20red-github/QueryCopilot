@@ -184,6 +184,7 @@ namespace QueryCopilot
         private string _lastExecutedQuery = string.Empty;
         private bool _hasConversationActivity;
         private bool _isBusy;
+        private IOrganizationService _welcomedConnectionService;
 
         public QueryCopilotControl()
         {
@@ -381,42 +382,32 @@ namespace QueryCopilot
         {
             try
             {
-                // Always reset min sizes first to allow recalculation
-                _split.Panel1MinSize = 0;
-                _split.Panel2MinSize = 0;
-
                 var clientWidth = _split.ClientSize.Width;
-                var splitterWidth = _split.SplitterWidth;
-                var availablePanelWidth = clientWidth - splitterWidth;
+                var availablePanelWidth = clientWidth - _split.SplitterWidth;
 
-                // If we don't have enough width, skip layout
-                if (clientWidth <= 0 || availablePanelWidth <= 0)
+                // If we don't have enough width, skip layout.
+                if (clientWidth <= 0 || availablePanelWidth <= 1)
                 {
                     return;
                 }
 
-                const int preferredPanel1Minimum = 260;
-                const int preferredPanel2Minimum = 320;
-                var minimumWidth = Math.Min(availablePanelWidth, preferredPanel1Minimum + preferredPanel2Minimum);
-                var panel1Minimum = Math.Max(1, minimumWidth * preferredPanel1Minimum / (preferredPanel1Minimum + preferredPanel2Minimum));
-                var panel2Minimum = Math.Max(1, minimumWidth - panel1Minimum);
-                var minimumDistance = panel1Minimum;
-                var maximumDistance = Math.Max(minimumDistance, clientWidth - splitterWidth - panel2Minimum);
+                // Reset the minimums first. Setting a minimum larger than the
+                // current SplitterDistance throws:
+                // "SplitterDistance must be between Panel1MinSize and
+                // Width - Panel2MinSize."
+                _split.Panel1MinSize = 0;
+                _split.Panel2MinSize = 0;
 
-                // Clamp the distance to valid range
-                var distance = preferredDistance.HasValue 
-                    ? Math.Max(minimumDistance, Math.Min(preferredDistance.Value, maximumDistance))
-                    : Math.Max(minimumDistance, Math.Min(_split.SplitterDistance, maximumDistance));
+                var distance = preferredDistance ?? _split.SplitterDistance;
+                distance = Math.Max(1, Math.Min(distance, availablePanelWidth - 1));
 
-                // Set minimums first to avoid validation errors
-                _split.Panel1MinSize = panel1Minimum;
-                _split.Panel2MinSize = panel2Minimum;
-
-                // Now set the distance safely
-                if (distance >= minimumDistance && distance <= maximumDistance)
-                {
-                    _split.SplitterDistance = distance;
-                }
+                // Set the distance before the minimums, then keep each
+                // minimum within the space actually available on its side.
+                // This also stays valid when XrmToolBox opens the tool in a
+                // narrow pane, where 260 + 320 would exceed the width.
+                _split.SplitterDistance = distance;
+                _split.Panel1MinSize = Math.Min(260, distance);
+                _split.Panel2MinSize = Math.Min(320, availablePanelWidth - distance);
             }
             catch (Exception ex)
             {
@@ -429,7 +420,14 @@ namespace QueryCopilot
         {
             LoadSettings();
             UpdateStatusBar();
-            AppendWelcomeMessage();
+            if (Service != null)
+            {
+                AppendConnectionWelcome(Service, ConnectionDetail);
+            }
+            else
+            {
+                AppendWelcomeMessage();
+            }
 
             if (Service != null)
             {
@@ -456,6 +454,22 @@ namespace QueryCopilot
             AppendAssistantMessage(
                 "Welcome to Query Copilot.",
                 "Connect to a Dataverse environment, configure your LLM provider in Settings, and ask for the data you want in plain language.");
+        }
+
+        private void AppendConnectionWelcome(IOrganizationService service, ConnectionDetail detail)
+        {
+            if (service == null || ReferenceEquals(service, _welcomedConnectionService))
+            {
+                return;
+            }
+
+            _welcomedConnectionService = service;
+            string orgName = string.IsNullOrWhiteSpace(detail?.OrganizationFriendlyName)
+                ? "your Dataverse environment"
+                : detail.OrganizationFriendlyName;
+            AppendAssistantMessage(
+                "Welcome to Query Copilot.",
+                $"Connected to {orgName}. Ask in plain language for Dataverse data you want to explore.");
         }
 
         private void LoadSettings()
@@ -519,7 +533,15 @@ namespace QueryCopilot
             _resultsGrid.DataSource = null;
             _rowCountLabel.Text = "0 rows";
             _chatTranscript.Clear();
-            AppendWelcomeMessage();
+            if (Service != null && !ReferenceEquals(Service, _welcomedConnectionService))
+            {
+                AppendConnectionWelcome(Service, ConnectionDetail);
+            }
+            else
+            {
+                AppendWelcomeMessage();
+            }
+
             AppendLog("Started a new chat (cleared conversation history, query, and results).");
             UpdateQueryActionButtons();
             UpdateStatusBar();
@@ -716,7 +738,13 @@ namespace QueryCopilot
                 "Generating & validating query...",
                 "Generating and validating query...",
                 ct => _orchestrator
-                    .GenerateAsync(userMessage, llmProvider, schemaTableCount, ct)
+                    .GenerateAsync(
+                        userMessage,
+                        llmProvider,
+                        schemaTableCount,
+                        _settings,
+                        ConnectionDetail?.OrganizationFriendlyName,
+                        ct)
                     .GetAwaiter()
                     .GetResult(),
                 args =>
@@ -767,6 +795,12 @@ namespace QueryCopilot
                 AppendAssistantMessage(
                     "Clarification needed",
                     result.Generated?.ClarifyingQuestion);
+                return;
+            }
+
+            if (result.IsInfo)
+            {
+                AppendAssistantMessage("Information", result.Generated?.Explanation);
                 return;
             }
 
@@ -1222,6 +1256,15 @@ namespace QueryCopilot
                     _lastExecutedQuery = string.Empty;
                     AppendAssistantMessage("Connection switched", $"Now connected to '{orgName}'. Schema cache was refreshed.");
                 }
+            }
+
+            if (newService == null)
+            {
+                _welcomedConnectionService = null;
+            }
+            else
+            {
+                AppendConnectionWelcome(newService, detail);
             }
 
             UpdateQueryActionButtons();
