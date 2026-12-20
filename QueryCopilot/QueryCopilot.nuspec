@@ -8,6 +8,7 @@
     <owners>Amarjeet Singh</owners>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
     <icon>icon.png</icon>
+    <readme>README.md</readme>
     <license type="expression">MIT</license>
     <description>Describe the Dataverse data you want in plain language and get validated, runnable FetchXML queries with optional BYOM LLM result explanations. Query Copilot is read-only and bring-your-own-model: you supply your own Anthropic or OpenAI-compatible API key, stored encrypted on your machine. Table schema information is sent to the AI provider you configure to generate queries; result rows are only sent if you change Result sharing from its SchemaOnly default.</description>
     <summary>Natural-language FetchXML query generator and explainer for XrmToolBox (BYOM).</summary>
@@ -25,5 +26,6 @@
     <file src="bin\Release\net48\QueryCopilot.dll" target="lib\net48\Plugins\QueryCopilot.dll" />
     <!-- Note: Any future non-XrmToolBox dependency DLLs should be placed under lib\net48\Plugins\QueryCopilot\ -->
     <file src="icon.png" target="icon.png" />
+    <file src="README.md" target="README.md" />
   </files>
 </package>
