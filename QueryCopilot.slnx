@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="QueryCopilot/QueryCopilot.csproj" />
+  <Project Path="QueryCopilot.Tests/QueryCopilot.Tests.csproj" />
+</Solution>

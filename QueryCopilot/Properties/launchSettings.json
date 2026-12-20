@@ -1,0 +1,9 @@
+{
+  "profiles": {
+    "XrmToolBox": {
+      "commandName": "Executable",
+      "executablePath": "C:\\Development\\D365 Tools\\XrmToolbox\\XrmToolBox.exe",
+      "workingDirectory": "C:\\Development\\D365 Tools\\XrmToolbox"
+    }
+  }
+}

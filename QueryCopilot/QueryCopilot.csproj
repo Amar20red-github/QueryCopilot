@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <RootNamespace>QueryCopilot</RootNamespace>
+    <AssemblyName>QueryCopilot</AssemblyName>
+    <OutputType>Library</OutputType>
+    <XrmToolBoxPath>C:\Development\D365 Tools\XrmToolbox</XrmToolBoxPath>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="XrmToolBoxPackage" Version="1.2026.9.78" />
+    <PackageReference Include="MscrmTools.Xrm.Connection" Version="1.2025.7.63" ExcludeAssets="all" />
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.0" PrivateAssets="all" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Reference Include="McTools.Xrm.Connection">
+      <HintPath>$(XrmToolBoxPath)\McTools.Xrm.Connection.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="McTools.Xrm.Connection.WinForms">
+      <HintPath>$(XrmToolBoxPath)\McTools.Xrm.Connection.WinForms.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="System.ComponentModel.Composition" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Net.Http" />
+    <Reference Include="System.Security" />
+    <Reference Include="System.Windows.Forms" />
+  </ItemGroup>
+
+  <Target Name="DeployToXrmToolBox" AfterTargets="Build" Condition="Exists('$(XrmToolBoxPath)\Plugins')">
+    <Copy SourceFiles="$(TargetPath);$(TargetDir)$(TargetName).pdb"
+          DestinationFolder="$(XrmToolBoxPath)\Plugins"
+          SkipUnchangedFiles="true"
+          ContinueOnError="true" />
+  </Target>
+
+</Project>
