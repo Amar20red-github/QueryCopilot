@@ -2,17 +2,18 @@
 <package xmlns="http://schemas.microsoft.com/packaging/2013/05/nuspec.xsd">
   <metadata>
     <id>QueryCopilot</id>
-    <version>1.0.0</version>
+    <version>1.0.1</version>
     <title>Query Copilot</title>
     <authors>Amarjeet Singh</authors>
     <owners>Amarjeet Singh</owners>
     <requireLicenseAcceptance>false</requireLicenseAcceptance>
-    <icon>icon.png</icon>
+    <iconUrl>https://raw.githubusercontent.com/Amar20red-github/QueryCopilot/master/QueryCopilot/icon.png</iconUrl>
+    <projectUrl>https://github.com/Amar20red-github/QueryCopilot</projectUrl>
     <readme>README.md</readme>
     <license type="expression">MIT</license>
     <description>Describe the Dataverse data you want in plain language and get validated, runnable FetchXML queries with optional BYOM LLM result explanations. Query Copilot is read-only and bring-your-own-model: you supply your own Anthropic or OpenAI-compatible API key, stored encrypted on your machine. Table schema information is sent to the AI provider you configure to generate queries; result rows are only sent if you change Result sharing from its SchemaOnly default.</description>
     <summary>Natural-language FetchXML query generator and explainer for XrmToolBox (BYOM).</summary>
-    <releaseNotes>v1.0.0: Initial release featuring schema-aware FetchXML generation with automatic validation and dry-run retries, Anthropic and OpenAI-compatible (OpenAI, Ollama, LM Studio) BYOM support, DPAPI-encrypted API key storage, paged and aggregate FetchXML execution, CSV export, and ResultSharing-controlled explanations.</releaseNotes>
+    <releaseNotes>v1.0.1: Package metadata fix for XrmToolBox Tool Library registration (icon and project URLs). v1.0.0: Initial release featuring schema-aware FetchXML generation with automatic validation and dry-run retries, Anthropic and OpenAI-compatible (OpenAI, Ollama, LM Studio) BYOM support, DPAPI-encrypted API key storage, paged and aggregate FetchXML execution, CSV export, and ResultSharing-controlled explanations.</releaseNotes>
     <copyright>Copyright (c) 2026 Amarjeet Singh</copyright>
     <tags>XrmToolBox Plugins FetchXML Dataverse Dynamics365 Copilot AI</tags>
     <dependencies>
@@ -25,7 +26,6 @@
     <!-- Primary plugin assembly -->
     <file src="bin\Release\net48\QueryCopilot.dll" target="lib\net48\Plugins\QueryCopilot.dll" />
     <!-- Note: Any future non-XrmToolBox dependency DLLs should be placed under lib\net48\Plugins\QueryCopilot\ -->
-    <file src="icon.png" target="icon.png" />
     <file src="README.md" target="README.md" />
   </files>
 </package>
