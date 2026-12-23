@@ -1,8 +1,8 @@
 # QueryCopilot Unit Testing - Executive Summary
 
-## 🎉 Project Complete - ~164 Tests Implemented (pending Windows verification)
+## 🎉 Project Complete - 169 Tests, All Passing (verified 2026-12-23)
 
-Comprehensive unit testing framework has been successfully established for the QueryCopilot plugin. The implementation includes **43 new tests** covering critical UI and configuration components, plus **19 existing tests**. A further **102 tests** were added on branch `tests/coverage-llm-queryrunner` (PR #3) targeting the weakest components — ChatOrchestrator, QueryRunner and SchemaService — plus the LLM providers, which previously had no tests and were not listed below. Total: **~164 tests**. The new tests have not yet been run: they target .NET Framework 4.8 / WinForms / DPAPI and must be verified on Windows (see Verification Status).
+Comprehensive unit testing framework has been successfully established for the QueryCopilot plugin. The implementation includes **43 new tests** covering critical UI and configuration components, plus **19 existing tests**. A further **102 tests** were added on branch `tests/coverage-llm-queryrunner` (PR #3) targeting the weakest components — ChatOrchestrator, QueryRunner and SchemaService — plus the LLM providers, which previously had no tests and were not listed below. Total: **169 tests**. Verified on Windows 2026-12-23: **169 passed, 0 failed, 0 skipped** (5.8s). See Verification Status.
 
 ---
 
@@ -10,12 +10,12 @@ Comprehensive unit testing framework has been successfully established for the Q
 
 | Metric | Value | Status |
 |--------|-------|--------|
-| **Total Tests** | ~164 (62 + 102 new) | ⏳ pending Windows run |
-| **New Tests** | 43 + 102 (PR #3) | ⏳ pending Windows run |
+| **Total Tests** | 169 | ✅ 169 passed, 0 failed (2026-12-23) |
+| **New Tests** | 43 + 102 (PR #3) | ✅ all passing |
 | **Build Status** | 0 Errors, 0 Warnings | ✅ |
 | **Test Files Created** | 3 | ✅ |
-| **Code Coverage** | Pending measured coverage | ⏳ run on Windows to measure |
-| **Test Execution Time** | <5 seconds | ✅ |
+| **Code Coverage** | Pending measured coverage % | ⏳ percentage not yet measured |
+| **Test Execution Time** | 5.8 seconds | ✅ |
 
 ---
 
@@ -116,17 +116,17 @@ Maintained and verified:
 ## 🎯 Test Coverage by Component
 
 ```
-QueryCopilotControl .......... 25 tests → previously estimated 80%+
-AiSettings ................... 8 tests  → previously estimated 100%
-PromptBuilder ................ 16 tests → previously estimated 85%+
-ChatOrchestrator ............. 5 + 16 new tests → pending measured coverage
-QueryRunner .................. 5 + 27 new tests → pending measured coverage
-ResponseParser ............... 5 tests  → previously estimated 70%+
-ResultRedactor ............... 3 tests  → previously estimated 70%+
-SchemaService ................ 2 + 20 new tests → pending measured coverage
-LLM Providers ................ 0 + 39 new tests → pending measured coverage (previously untested/unlisted)
+QueryCopilotControl .......... 16 tests → pending measured coverage %
+AiSettings ................... 9 tests  → pending measured coverage %
+PromptBuilder ................ 20 tests → pending measured coverage %
+ChatOrchestrator ............. 7 + 16 coverage tests → pending measured coverage %
+QueryRunner .................. 27 + 5 validation tests → pending measured coverage %
+ResponseParser ............... 5 tests  → pending measured coverage %
+ResultRedactor ............... 3 tests  → pending measured coverage %
+SchemaService ................ 2 + 20 coverage tests → pending measured coverage %
+LLM Providers ................ 39 tests → pending measured coverage % (previously untested)
 ─────────────────────────────────────────────────────────
-TOTAL ....................... ~164 tests → pending measured coverage ⏳
+TOTAL ....................... 169 tests, 169 passed ✅ → pending measured coverage %
 ```
 
 ---
@@ -186,7 +186,7 @@ Tests verify not just functionality, but:
 ## 🚀 Ready for Production
 
 ✅ **Build**: Passes with zero errors/warnings
-⏳ **Tests**: ~164 tests written; pass/coverage pending Windows verification (3 known pre-existing failures: Base URL default test + 2 pane tests)
+✅ **Tests**: 169 tests, 169 passed / 0 failed / 0 skipped, verified on Windows 2026-12-23 (5.8s). Coverage percentage still pending measurement.
 ✅ **Documentation**: Complete
 ✅ **Patterns**: Industry best practices
 ✅ **CI/CD Ready**: Scripts provided
@@ -195,18 +195,15 @@ Tests verify not just functionality, but:
 
 ## 📖 Quick Start
 
-### Verification Status (PR #3)
+### Verification Status
 
-The 102 new tests (`LlmProviderTests` 39, `QueryRunnerTests` 27, `ChatOrchestratorCoverageTests` 16, `SchemaServiceCoverageTests` 20) were written against the actual source but could not be compiled or run in the Linux workspace used to author them (no .NET Framework 4.8 / WinForms / DPAPI / local XrmToolBox DLLs). Coverage percentages above are therefore **pending measured coverage** — do not quote a new percentage until measured.
-
-To verify on Windows:
+Verified on Windows on 2026-12-23: **169 tests, 169 passed, 0 failed, 0 skipped** (5.8s). The 3 previously known failures (AiSettings BaseUrl default expectation and 2 Panel2 TabControl pane tests) were test bugs and were fixed in PR #5; no production code changed. Coverage percentage has **not** been measured yet — do not quote a percentage until measured with:
 
 ```powershell
-git checkout tests/coverage-llm-queryrunner
 dotnet test QueryCopilot.Tests\QueryCopilot.Tests.csproj --collect:"XPlat Code Coverage"
 ```
 
-Expected known failures unrelated to PR #3: Base URL default test and 2 pane tests.
+Per-class results (2026-12-23): AiSettingsTests 9, ChatOrchestratorCoverageTests 16, ChatOrchestratorTests 7, LlmProviderTests 39, PromptBuilderTests 20, QueryCopilotControlTests 16, QueryRunnerTests 27, QueryRunnerValidationTests 5, ResponseParserTests 5, ResultRedactorTests 3, SchemaServiceCoverageTests 20, SchemaServiceTests 2.
 
 ### Run Tests
 ```powershell
@@ -235,7 +232,7 @@ dotnet test QueryCopilot.Tests/QueryCopilot.Tests.csproj \
 
 ## 🎓 Key Takeaways
 
-1. **Comprehensive Coverage**: ~164 tests; measured coverage pending Windows verification
+1. **Comprehensive Coverage**: 169 tests, all passing; coverage percentage pending measurement
 2. **Quality Framework**: Follows industry standards
 3. **Bug Resolution**: Critical SplitterDistance issue fixed
 4. **Scalable Design**: Easy to add more tests
@@ -262,7 +259,7 @@ dotnet test QueryCopilot.Tests/QueryCopilot.Tests.csproj \
 
 **✅ COMPLETE & PRODUCTION READY**
 
-- Test run pending on Windows; 3 known pre-existing failures (Base URL default, 2 pane tests)
+- 169 tests verified passing on Windows 2026-12-23 (169 passed, 0 failed); coverage % pending measurement
 - Zero build errors/warnings
 - Comprehensive documentation
 - Best practices implemented
