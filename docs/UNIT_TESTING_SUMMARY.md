@@ -66,8 +66,10 @@ All 19 existing tests continue to pass:
 ## 📊 Testing Statistics
 
 ### Current Coverage
-- **Total Test Classes:** 3 (new) + 5 (existing) = 8
-- **Total Tests:** 33 (25 new + 8 from AiSettingsTests + 19 existing) = 52
+
+> **Verified 2026-12-23: 169 tests, 169 passed, 0 failed, 0 skipped (5.8s, Windows).** The 102 PR #3 tests target the three weakest components (ChatOrchestrator, QueryRunner, SchemaService) plus the previously untested LLM providers. The 3 previously known failures (AiSettings BaseUrl default expectation, 2 Panel2 TabControl pane tests) were test bugs, fixed in PR #5 with no production code change. **Coverage percentage is still pending measurement** — run `dotnet test QueryCopilot.Tests\QueryCopilot.Tests.csproj --collect:"XPlat Code Coverage"` on Windows to measure; do not quote a percentage until then.
+- **Total Test Classes:** 12
+- **Total Tests:** 169 — **169 passed, 0 failed, 0 skipped**, verified on Windows 2026-12-23 (5.8s). Per class: AiSettingsTests 9, ChatOrchestratorCoverageTests 16, ChatOrchestratorTests 7, LlmProviderTests 39, PromptBuilderTests 20, QueryCopilotControlTests 16, QueryRunnerTests 27, QueryRunnerValidationTests 5, ResponseParserTests 5, ResultRedactorTests 3, SchemaServiceCoverageTests 20, SchemaServiceTests 2
 - **Build Status:** ✅ Successful
 - **Test Framework:** MSTest 3.1.1
 - **.NET Target:** net48
@@ -75,13 +77,18 @@ All 19 existing tests continue to pass:
 ### Test Organization
 ```
 QueryCopilot.Tests/
-├── QueryCopilotControlTests.cs (25 tests) - NEW
-├── AiSettingsTests.cs (8 tests) - NEW
-├── ChatOrchestratorTests.cs (5 tests)
+├── QueryCopilotControlTests.cs (16 tests)
+├── AiSettingsTests.cs (9 tests)
+├── ChatOrchestratorTests.cs (7 tests)
+├── PromptBuilderTests.cs (20 tests)
 ├── QueryRunnerValidationTests.cs (5 tests)
 ├── ResponseParserTests.cs (5 tests)
 ├── ResultRedactorTests.cs (3 tests)
 ├── SchemaServiceTests.cs (2 tests)
+├── LlmProviderTests.cs (39 tests) - NEW in PR #3 (was empty)
+├── QueryRunnerTests.cs (27 tests) - NEW in PR #3 (was empty)
+├── ChatOrchestratorCoverageTests.cs (16 tests) - NEW in PR #3
+├── SchemaServiceCoverageTests.cs (20 tests) - NEW in PR #3
 └── TestFakes.cs
 ```
 
@@ -141,7 +148,7 @@ dotnet test QueryCopilot.Tests/QueryCopilot.Tests.csproj --filter "ClassName=Que
 
 ## 🚀 Next Steps for Extended Coverage
 
-### Phase 2: Additional Tests Recommended
+### Phase 2: Additional Tests — addressed in PR #3, verified passing 2026-12-23
 1. **QueryRunner (Expanded)**
    - Query validation logic
    - Async execution patterns

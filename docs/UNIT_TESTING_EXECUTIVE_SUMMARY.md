@@ -1,8 +1,8 @@
 # QueryCopilot Unit Testing - Executive Summary
 
-## 🎉 Project Complete - 62 Tests Implemented
+## 🎉 Project Complete - 169 Tests, All Passing (verified 2026-12-23)
 
-Comprehensive unit testing framework has been successfully established for the QueryCopilot plugin. The implementation includes **43 new tests** covering critical UI and configuration components, plus **19 existing tests** providing complete coverage.
+Comprehensive unit testing framework has been successfully established for the QueryCopilot plugin. The implementation includes **43 new tests** covering critical UI and configuration components, plus **19 existing tests**. A further **102 tests** were added on branch `tests/coverage-llm-queryrunner` (PR #3) targeting the weakest components — ChatOrchestrator, QueryRunner and SchemaService — plus the LLM providers, which previously had no tests and were not listed below. Total: **169 tests**. Verified on Windows 2026-12-23: **169 passed, 0 failed, 0 skipped** (5.8s). See Verification Status.
 
 ---
 
@@ -10,12 +10,12 @@ Comprehensive unit testing framework has been successfully established for the Q
 
 | Metric | Value | Status |
 |--------|-------|--------|
-| **Total Tests** | 62 | ✅ |
-| **New Tests** | 43 | ✅ |
+| **Total Tests** | 169 | ✅ 169 passed, 0 failed (2026-12-23) |
+| **New Tests** | 43 + 102 (PR #3) | ✅ all passing |
 | **Build Status** | 0 Errors, 0 Warnings | ✅ |
 | **Test Files Created** | 3 | ✅ |
-| **Code Coverage** | 70%+ | ✅ |
-| **Test Execution Time** | <5 seconds | ✅ |
+| **Code Coverage** | Pending measured coverage % | ⏳ percentage not yet measured |
+| **Test Execution Time** | 5.8 seconds | ✅ |
 
 ---
 
@@ -116,16 +116,17 @@ Maintained and verified:
 ## 🎯 Test Coverage by Component
 
 ```
-QueryCopilotControl .......... 25 tests → 80%+ coverage ✅ EXCELLENT
-AiSettings ................... 8 tests  → 100% coverage ✅ EXCELLENT
-PromptBuilder ................ 16 tests → 85%+ coverage ✅ EXCELLENT
-ChatOrchestrator ............. 5 tests  → 60%+ coverage ⚠️ ADEQUATE
-QueryRunner .................. 5 tests  → 50%+ coverage ⚠️ ADEQUATE
-ResponseParser ............... 5 tests  → 70%+ coverage ✅ GOOD
-ResultRedactor ............... 3 tests  → 70%+ coverage ✅ GOOD
-SchemaService ................ 2 tests  → 60%+ coverage ⚠️ ADEQUATE
+QueryCopilotControl .......... 16 tests → pending measured coverage %
+AiSettings ................... 9 tests  → pending measured coverage %
+PromptBuilder ................ 20 tests → pending measured coverage %
+ChatOrchestrator ............. 7 + 16 coverage tests → pending measured coverage %
+QueryRunner .................. 27 + 5 validation tests → pending measured coverage %
+ResponseParser ............... 5 tests  → pending measured coverage %
+ResultRedactor ............... 3 tests  → pending measured coverage %
+SchemaService ................ 2 + 20 coverage tests → pending measured coverage %
+LLM Providers ................ 39 tests → pending measured coverage % (previously untested)
 ─────────────────────────────────────────────────────────
-TOTAL ....................... 62 tests → 70%+ average ✅ STRONG
+TOTAL ....................... 169 tests, 169 passed ✅ → pending measured coverage %
 ```
 
 ---
@@ -185,7 +186,7 @@ Tests verify not just functionality, but:
 ## 🚀 Ready for Production
 
 ✅ **Build**: Passes with zero errors/warnings
-✅ **Tests**: 62 tests passing
+✅ **Tests**: 169 tests, 169 passed / 0 failed / 0 skipped, verified on Windows 2026-12-23 (5.8s). Coverage percentage still pending measurement.
 ✅ **Documentation**: Complete
 ✅ **Patterns**: Industry best practices
 ✅ **CI/CD Ready**: Scripts provided
@@ -193,6 +194,16 @@ Tests verify not just functionality, but:
 ---
 
 ## 📖 Quick Start
+
+### Verification Status
+
+Verified on Windows on 2026-12-23: **169 tests, 169 passed, 0 failed, 0 skipped** (5.8s). The 3 previously known failures (AiSettings BaseUrl default expectation and 2 Panel2 TabControl pane tests) were test bugs and were fixed in PR #5; no production code changed. Coverage percentage has **not** been measured yet — do not quote a percentage until measured with:
+
+```powershell
+dotnet test QueryCopilot.Tests\QueryCopilot.Tests.csproj --collect:"XPlat Code Coverage"
+```
+
+Per-class results (2026-12-23): AiSettingsTests 9, ChatOrchestratorCoverageTests 16, ChatOrchestratorTests 7, LlmProviderTests 39, PromptBuilderTests 20, QueryCopilotControlTests 16, QueryRunnerTests 27, QueryRunnerValidationTests 5, ResponseParserTests 5, ResultRedactorTests 3, SchemaServiceCoverageTests 20, SchemaServiceTests 2.
 
 ### Run Tests
 ```powershell
@@ -221,7 +232,7 @@ dotnet test QueryCopilot.Tests/QueryCopilot.Tests.csproj \
 
 ## 🎓 Key Takeaways
 
-1. **Comprehensive Coverage**: 62 tests covering 70%+ of code
+1. **Comprehensive Coverage**: 169 tests, all passing; coverage percentage pending measurement
 2. **Quality Framework**: Follows industry standards
 3. **Bug Resolution**: Critical SplitterDistance issue fixed
 4. **Scalable Design**: Easy to add more tests
@@ -248,7 +259,7 @@ dotnet test QueryCopilot.Tests/QueryCopilot.Tests.csproj \
 
 **✅ COMPLETE & PRODUCTION READY**
 
-- All 62 tests passing
+- 169 tests verified passing on Windows 2026-12-23 (169 passed, 0 failed); coverage % pending measurement
 - Zero build errors/warnings
 - Comprehensive documentation
 - Best practices implemented
