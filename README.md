@@ -2,6 +2,10 @@
 
 **Query Copilot** is a read-only XrmToolBox plugin that converts plain-language requests into validated, runnable Dataverse **FetchXML** queries using your own LLM provider (**BYOM** — Bring Your Own Model).
 
+**Any model. Validated. Private by default.** Query Copilot is chat-first and dead simple: ask in plain English, get FetchXML that has been checked against your live environment and automatically repaired if it fails. It works with Anthropic and any OpenAI-compatible provider — including Groq, Gemini, and local models via Ollama or LM Studio, so you can run it free or fully private. By default only table schema is sent to your AI provider; result rows are never sent unless you change the Result sharing setting.
+
+Query Copilot is not a replacement for a visual query builder — it is the fastest way from a question to a working query. Build the first draft here, then refine it wherever you like.
+
 ## Features
 - **Schema-aware FetchXML generation:** Loads lightweight table metadata on connect, lazily loads attributes/options/relationships for relevant tables, and keeps conversation tables across follow-ups.
 - **Automatic validation & dry-run repair:** Validates generated FetchXML against live Dataverse metadata (no `<all-attributes/>`, valid tables/columns/joins), executes a `top="1"` dry run (or real aggregate query), and feeds exact errors back to the model up to 3 retries.
