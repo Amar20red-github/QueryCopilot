@@ -66,8 +66,10 @@ All 19 existing tests continue to pass:
 ## 📊 Testing Statistics
 
 ### Current Coverage
+
+> **Pending measured coverage.** The 102 PR #3 tests target the three weakest components (ChatOrchestrator, QueryRunner, SchemaService) plus the previously untested LLM providers. They could not be compiled/run in the Linux authoring workspace (.NET Framework 4.8 / WinForms / DPAPI / local XrmToolBox DLLs required). Run `dotnet test QueryCopilot.Tests\QueryCopilot.Tests.csproj --collect:"XPlat Code Coverage"` on Windows to measure. Known pre-existing failures: Base URL default test + 2 pane tests.
 - **Total Test Classes:** 3 (new) + 5 (existing) = 8
-- **Total Tests:** 33 (25 new + 8 from AiSettingsTests + 19 existing) = 52
+- **Total Tests:** ~164 (62 previously documented + 102 new on branch `tests/coverage-llm-queryrunner`, PR #3: LlmProviderTests 39, QueryRunnerTests 27, ChatOrchestratorCoverageTests 16, SchemaServiceCoverageTests 20) — pending Windows verification
 - **Build Status:** ✅ Successful
 - **Test Framework:** MSTest 3.1.1
 - **.NET Target:** net48
@@ -82,6 +84,10 @@ QueryCopilot.Tests/
 ├── ResponseParserTests.cs (5 tests)
 ├── ResultRedactorTests.cs (3 tests)
 ├── SchemaServiceTests.cs (2 tests)
+├── LlmProviderTests.cs (39 tests) - NEW in PR #3 (was empty)
+├── QueryRunnerTests.cs (27 tests) - NEW in PR #3 (was empty)
+├── ChatOrchestratorCoverageTests.cs (16 tests) - NEW in PR #3
+├── SchemaServiceCoverageTests.cs (20 tests) - NEW in PR #3
 └── TestFakes.cs
 ```
 
@@ -141,7 +147,7 @@ dotnet test QueryCopilot.Tests/QueryCopilot.Tests.csproj --filter "ClassName=Que
 
 ## 🚀 Next Steps for Extended Coverage
 
-### Phase 2: Additional Tests Recommended
+### Phase 2: Additional Tests — addressed in PR #3 (pending Windows verification)
 1. **QueryRunner (Expanded)**
    - Query validation logic
    - Async execution patterns
