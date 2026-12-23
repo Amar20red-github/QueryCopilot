@@ -15,7 +15,7 @@ namespace QueryCopilot.Tests
 
             Assert.IsNotNull(settings, "Settings should not be null");
             Assert.AreEqual(string.Empty, settings.ProtectedApiKey, "ProtectedApiKey should be empty by default");
-            Assert.AreEqual(string.Empty, settings.BaseUrl ?? "", "BaseUrl should be set");
+            Assert.AreEqual(AiSettings.DefaultAnthropicBaseUrl, settings.BaseUrl, "BaseUrl should default to the Anthropic URL");
             Assert.AreEqual(string.Empty, settings.Model, "Model should be empty by default");
             Assert.AreEqual(string.Empty, settings.BusinessContext, "Business context should be empty by default");
             Assert.IsNull(settings.CustomRolePrompt, "A null custom prompt should select the built-in prompt");
