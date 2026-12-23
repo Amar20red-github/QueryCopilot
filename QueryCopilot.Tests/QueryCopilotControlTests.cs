@@ -216,16 +216,8 @@ namespace QueryCopilot.Tests
             Assert.IsNotNull(splitContainer.Panel2, "Panel2 should exist");
             Assert.IsTrue(splitContainer.Panel2.Controls.Count > 0, "Panel2 should contain controls");
 
-            // Should contain a TabControl
-            TabControl tabs = null;
-            foreach (Control ctrl in splitContainer.Panel2.Controls)
-            {
-                if (ctrl is TabControl tc)
-                {
-                    tabs = tc;
-                    break;
-                }
-            }
+            // Should contain a TabControl (nested inside a Panel in Panel2)
+            TabControl tabs = FindControl<TabControl>(splitContainer.Panel2);
 
             Assert.IsNotNull(tabs, "Panel2 should contain TabControl");
             Assert.AreEqual(DockStyle.Fill, tabs.Dock, "TabControl should dock to fill");
@@ -310,9 +302,17 @@ namespace QueryCopilot.Tests
             SplitContainer splitContainer = GetSplitContainer();
             if (splitContainer?.Panel2 == null) return null;
 
-            foreach (Control ctrl in splitContainer.Panel2.Controls)
+            // TabControl is nested inside a Panel within Panel2
+            return FindControl<TabControl>(splitContainer.Panel2);
+        }
+
+        private static T FindControl<T>(Control parent) where T : Control
+        {
+            foreach (Control ctrl in parent.Controls)
             {
-                if (ctrl is TabControl tc) return tc;
+                if (ctrl is T match) return match;
+                T nested = FindControl<T>(ctrl);
+                if (nested != null) return nested;
             }
             return null;
         }
