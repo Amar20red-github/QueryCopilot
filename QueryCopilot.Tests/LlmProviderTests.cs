@@ -56,10 +56,14 @@ namespace QueryCopilot.Tests
                 }
 
                 int port;
-                using (var probe = new TcpListener(IPAddress.Loopback, 0))
+                var probe = new TcpListener(IPAddress.Loopback, 0);
+                try
                 {
                     probe.Start();
                     port = ((IPEndPoint)probe.LocalEndpoint).Port;
+                }
+                finally
+                {
                     probe.Stop();
                 }
 
@@ -650,8 +654,9 @@ namespace QueryCopilot.Tests
             Assert.IsNull(plain.StatusCode);
             Assert.IsNull(plain.InnerException);
 
-            var withStatus = new LlmException("status", HttpStatusCode.TooManyRequests);
-            Assert.AreEqual(HttpStatusCode.TooManyRequests, withStatus.StatusCode);
+            var tooManyRequests = (HttpStatusCode)429;
+            var withStatus = new LlmException("status", tooManyRequests);
+            Assert.AreEqual(tooManyRequests, withStatus.StatusCode);
 
             var inner = new InvalidOperationException("inner");
             var withInner = new LlmException("wrapped", inner);

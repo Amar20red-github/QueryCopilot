@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Reflection;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.VisualStudio.TestTools.UnitTesting;
@@ -48,23 +49,46 @@ namespace QueryCopilot.Tests
 
         private static RetrieveMetadataChangesResponse MetadataResponse(params EntityMetadata[] entities)
         {
+            var metadataCollection = new EntityMetadataCollection();
+            metadataCollection.AddRange(entities);
+
             var response = new RetrieveMetadataChangesResponse();
-            response.Results["EntityMetadata"] = entities;
+            response.Results["EntityMetadata"] = metadataCollection;
             return response;
         }
 
         private static EntityMetadata Header(string logicalName, string displayName = null,
             bool? isPrivate = null, bool? isIntersect = null)
         {
-            return new EntityMetadata
+            var metadata = new EntityMetadata
             {
                 LogicalName = logicalName,
-                DisplayName = displayName == null ? null : new Label(displayName, 1033),
-                PrimaryIdAttribute = logicalName + "id",
-                PrimaryNameAttribute = "name",
-                IsPrivate = isPrivate,
-                IsIntersect = isIntersect
+                DisplayName = displayName == null ? null : new Label(displayName, 1033)
             };
+            SetMetadataProperty(metadata, nameof(EntityMetadata.PrimaryIdAttribute), logicalName + "id");
+            SetMetadataProperty(metadata, nameof(EntityMetadata.PrimaryNameAttribute), "name");
+            SetMetadataProperty(metadata, nameof(EntityMetadata.IsPrivate), isPrivate);
+            SetMetadataProperty(metadata, nameof(EntityMetadata.IsIntersect), isIntersect);
+            return metadata;
+        }
+
+        private static void SetMetadataProperty(object metadata, string propertyName, object value)
+        {
+            PropertyInfo property = metadata.GetType().GetProperty(propertyName);
+            MethodInfo setter = property?.GetSetMethod(nonPublic: true);
+            if (setter == null)
+            {
+                throw new InvalidOperationException($"Metadata property '{propertyName}' has no setter.");
+            }
+
+            setter.Invoke(metadata, new[] { value });
+        }
+
+        private static TAttribute CreateAttribute<TAttribute>(TAttribute attribute, string propertyName, object value)
+            where TAttribute : AttributeMetadata
+        {
+            SetMetadataProperty(attribute, propertyName, value);
+            return attribute;
         }
 
         // ---------- Preloaded state ----------
@@ -191,7 +215,7 @@ namespace QueryCopilot.Tests
             using (var cts = new CancellationTokenSource())
             {
                 cts.Cancel();
-                await Assert.ThrowsExceptionAsync<OperationCanceledException>(() =>
+                await Assert.ThrowsExceptionAsync<TaskCanceledException>(() =>
                     service.LoadEntitiesAsync(cts.Token));
             }
         }
@@ -225,10 +249,10 @@ namespace QueryCopilot.Tests
         public async Task GetEntityDetailsAsync_LoadsAndMapsAttributesOptionsTargetsAndRelationships()
         {
             var detailed = Header("account", "Account");
-            detailed.Attributes = new AttributeMetadata[]
+            SetMetadataProperty(detailed, nameof(EntityMetadata.Attributes), new AttributeMetadata[]
             {
-                new StringAttributeMetadata { LogicalName = "name", DisplayName = new Label("Account Name", 1033), IsPrimaryName = true },
-                new UniqueIdentifierAttributeMetadata { LogicalName = "accountid", IsPrimaryId = true },
+                CreateAttribute(new StringAttributeMetadata { LogicalName = "name", DisplayName = new Label("Account Name", 1033) }, nameof(AttributeMetadata.IsPrimaryName), true),
+                CreateAttribute(new UniqueIdentifierAttributeMetadata { LogicalName = "accountid" }, nameof(AttributeMetadata.IsPrimaryId), true),
                 new LookupAttributeMetadata
                 {
                     LogicalName = "primarycontactid",
@@ -253,12 +277,12 @@ namespace QueryCopilot.Tests
                         new OptionMetadata(new Label("Allow", 1033), 0))
                 },
                 // Skipped: attribute-of (virtual) and not valid for read.
-                new StringAttributeMetadata { LogicalName = "name_base", AttributeOf = "name" },
-                new StringAttributeMetadata { LogicalName = "hidden", IsValidForRead = false },
+                CreateAttribute(new StringAttributeMetadata { LogicalName = "name_base" }, nameof(AttributeMetadata.AttributeOf), "name"),
+                CreateAttribute(new StringAttributeMetadata { LogicalName = "hidden" }, nameof(AttributeMetadata.IsValidForRead), false),
                 null,
                 new StringAttributeMetadata { LogicalName = " " }
-            };
-            detailed.ManyToOneRelationships = new[]
+            });
+            SetMetadataProperty(detailed, nameof(EntityMetadata.ManyToOneRelationships), new[]
             {
                 new OneToManyRelationshipMetadata
                 {
@@ -270,7 +294,7 @@ namespace QueryCopilot.Tests
                 },
                 // Skipped: incomplete relationship.
                 new OneToManyRelationshipMetadata { ReferencingAttribute = "", ReferencedEntity = "contact", ReferencedAttribute = "contactid" }
-            };
+            });
 
             int executeCalls = 0;
             var fake = new FakeOrganizationService
